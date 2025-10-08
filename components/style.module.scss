@@ -1,0 +1,39 @@
+.slider {
+  width: 100%;
+  color: #4c4c4c;
+  height: 4rem;
+  border-top: 3px solid black;
+  border-bottom: 3px solid black;
+  overflow: hidden; // Clips anything outside band
+  background: #fff;
+
+  .list {
+    display: flex;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+    align-items: center;
+    height: 100%;
+    
+    animation: autoRun 10s linear infinite;
+  }
+
+  .banneritem {
+    display: inline-flex;
+    align-items: center;
+    gap: 2rem;
+    font-size: 1.25rem; /* Same as Tailwind text-xl */
+    white-space: nowrap;
+    margin-left: 1.5rem;
+    margin-right: 1.5rem;
+  }
+}
+
+@keyframes autoRun {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    /* Scrolling entire band left by 50% (because of duplication) */
+    transform: translateX(-100%);
+  }
+}
