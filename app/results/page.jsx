@@ -1,6 +1,6 @@
 "use client"
-export const dynamic = 'force-dynamic'
-import { useState, useEffect, useMemo, useCallback } from "react";
+
+import { useState, useEffect, useMemo, useCallback, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { Libre_Baskerville } from "next/font/google";
 import { Poppins } from 'next/font/google';
@@ -38,7 +38,6 @@ const libreBaskerville = Libre_Baskerville({
   display: "swap",
 });
 
-
 const ICON_MAP = {
   'skin_type': User,
   'acne': AlertCircle,
@@ -57,7 +56,7 @@ const getIconForCategory = (key) => {
   return ICON_MAP[matchedKey] || Sparkles;
 };
 
-// Memoized ProductCard component with Code 1's beautiful design
+// Memoized ProductCard component
 const ProductCard = ({ product, index }) => {
   const [imageLoaded, setImageLoaded] = useState(false);
   const [imageError, setImageError] = useState(false);
@@ -68,7 +67,6 @@ const ProductCard = ({ product, index }) => {
   return (
     <div className="group bg-white hover:bg-gradient-to-br hover:from-white hover:to-orange-50 rounded-2xl p-5 border border-gray-100 hover:border-orange-200 shadow-sm hover:shadow-lg transition-all duration-300 ease-out">
       <div className="flex gap-4">
-
         <div className="flex-shrink-0 relative">
           {product.image_url && !imageError ? (
             <div className="relative w-20 h-20 rounded-xl overflow-hidden bg-gray-100">
@@ -93,15 +91,12 @@ const ProductCard = ({ product, index }) => {
             </div>
           )}
 
-
           <div className="absolute -top-2 -right-2 bg-green-500 rounded-full p-1">
             <Award className="w-3 h-3 text-white" />
           </div>
         </div>
 
-
         <div className="flex-1 min-w-0">
-
           <div className="flex items-start justify-between gap-3 mb-2">
             <div className="min-w-0 flex-1">
               <h4 className="font-bold text-gray-900 text-base line-clamp-2 leading-tight mb-1">
@@ -112,7 +107,6 @@ const ProductCard = ({ product, index }) => {
               </p>
             </div>
 
-
             <div className="text-right flex-shrink-0">
               <div className="bg-green-50 border border-green-200 rounded-lg px-3 py-1">
                 <p className="font-bold text-green-700 text-sm whitespace-nowrap">
@@ -122,11 +116,9 @@ const ProductCard = ({ product, index }) => {
             </div>
           </div>
 
-
           <p className="text-gray-600 text-sm mb-3 line-clamp-2 leading-relaxed">
             {product.description}
           </p>
-
 
           {product.key_ingredients && product.key_ingredients.length > 0 && (
             <div className="mb-3">
@@ -148,28 +140,26 @@ const ProductCard = ({ product, index }) => {
               </div>
             </div>
           )}
-
-
         </div>
       </div>
     </div>
   );
 };
 
-const ResultsPage = () => {
+// Main content component that uses useSearchParams
+const ResultsContent = () => {
   const [analysisData, setAnalysisData] = useState(null);
   const [fulldata, setFulldata] = useState(null);
   const [recommendations, setRecommendations] = useState(null);
   const [loading, setLoading] = useState(true);
   const [recommendationLoading, setRecommendationLoading] = useState(false);
   const [activeTab, setActiveTab] = useState('analysis');
-  const [retryCount, setRetryCount] = useState(0); // Add retry counter
+  const [retryCount, setRetryCount] = useState(0);
 
   const searchParams = useSearchParams();
   const router = useRouter();
   const uploadId = searchParams.get('id');
 
-  // Using Code 2's working fetch logic
   useEffect(() => {
     const fetchAnalysisData = async () => {
       if (!uploadId) {
@@ -184,23 +174,16 @@ const ResultsPage = () => {
           console.log(data);
           setFulldata(data);
 
-          // Improved JSON parsing from Code 2
           try {
-
             const cleaned = data.analysisResult
-              .replace(/```json/gi, "")
+              .replace(/```
               .replace(/```/gi, "")
-              .replace(/^json\s*/i, '')    // Remove 'json' at the beginning
-              .replace(/\n\s*json\s*/gi, '') // Remove 'json' on new lines
+              .replace(/^json\s*/i, '')
+              .replace(/\n\s*json\s*/gi, '')
               .trim();
 
             const parsed = JSON.parse(cleaned);
             setAnalysisData(parsed);
-
-            // Auto-fetch recommendations with delay
-            // setTimeout(() => {
-            //   getProductRecommendations(parsed);
-            // }, 1000);
 
           } catch (parseError) {
             console.error('Error parsing analysis data:', parseError);
@@ -220,7 +203,6 @@ const ResultsPage = () => {
     fetchAnalysisData();
   }, [uploadId, router]);
 
-  // Enhanced recommendation logic with retry mechanism
   const getProductRecommendations = useCallback(async (analysisDataToUse = analysisData, isRetry = false) => {
     if (!analysisDataToUse) {
       console.log('No analysis data available');
@@ -230,7 +212,6 @@ const ResultsPage = () => {
     setRecommendationLoading(true);
 
     try {
-      // Add delay between retries to avoid rate limiting
       if (isRetry && retryCount > 0) {
         await new Promise(resolve => setTimeout(resolve, 2000 * retryCount));
       }
@@ -244,14 +225,13 @@ const ResultsPage = () => {
           analysis: analysisDataToUse.analysisResult || analysisDataToUse.analysis || JSON.stringify(analysisDataToUse),
           userGoals: fulldata?.userGoals || analysisDataToUse.userGoals || "general skin improvement",
           budget: fulldata?.budget || analysisDataToUse.budget || "medium",
-          uploadId: uploadId, // ✅ ADDED: Pass uploadId to save products to database
+          uploadId: uploadId,
         }),
       });
 
       if (!res.ok) {
         const errorData = await res.text();
 
-        // Handle specific error cases
         if (res.status === 502) {
           throw new Error('AI service is temporarily unavailable. Please try again in a moment.');
         } else if (res.status === 429) {
@@ -264,13 +244,12 @@ const ResultsPage = () => {
 
       const data = await res.json();
 
-      // Improved JSON parsing from Code 2
       try {
         let parsedRecommendations;
 
         if (typeof data.recommendations === 'string') {
           const cleanedJson = data.recommendations
-            .replace(/```json/gi, "")
+            .replace(/```
             .replace(/```/gi, "")
             .trim();
 
@@ -281,8 +260,8 @@ const ResultsPage = () => {
 
         setRecommendations(parsedRecommendations);
         console.log('Product recommendations:', parsedRecommendations);
-        setActiveTab('recommendations'); // Auto-switch to recommendations tab
-        setRetryCount(0); // Reset retry count on success
+        setActiveTab('recommendations');
+        setRetryCount(0);
       } catch (parseError) {
         console.error('JSON parsing error:', parseError);
         console.error('Raw recommendations:', data.recommendations);
@@ -298,15 +277,13 @@ const ResultsPage = () => {
     } finally {
       setRecommendationLoading(false);
     }
-  }, [analysisData, fulldata, retryCount, uploadId]); // ✅ ADDED: uploadId to dependency array
+  }, [analysisData, fulldata, retryCount, uploadId]);
 
-  // Enhanced retry function
   const handleRetry = () => {
     setRetryCount(prev => prev + 1);
     getProductRecommendations(analysisData, true);
   };
 
-  // Code 1's beautiful analysis grid design
   const analysisGrid = useMemo(() => {
     if (!analysisData?.analysis) return null;
 
@@ -389,7 +366,6 @@ const ResultsPage = () => {
 
   return (
     <div className={`min-h-screen bg-gradient-to-br from-orange-50 via-white to-yellow-50 ${poppins.className} overflow-y-auto`}>
-      {/* Fixed scrollable header */}
       <div className="bg-white/90 backdrop-blur-sm border-b border-orange-200/50 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
@@ -412,8 +388,6 @@ const ResultsPage = () => {
               </div>
             </div>
 
-            {/* Tab Navigation */}
-            
             <div className="flex bg-gray-100 rounded-xl p-1">
               <button
                 onClick={() => setActiveTab('analysis')}
@@ -440,17 +414,13 @@ const ResultsPage = () => {
                 Routine
               </button>
             </div>
-
           </div>
         </div>
       </div>
 
-      {/* Scrollable content container */}
       <div className="max-w-7xl mx-auto px-4 py-8 overflow-y-auto">
-        {/* Tab Content */}
         {activeTab === 'analysis' && (
           <div className="space-y-8">
-            {/* Summary Card */}
             <div className=" bg-gradient-to-br from-white via-orange-50 to-orange-200 rounded-3xl p-8 shadow-xl">
               <div className="flex items-start gap-6">
                 <div className="p-4 bg-white/20 rounded-2xl">
@@ -466,7 +436,6 @@ const ResultsPage = () => {
                 </div>
               </div>
             </div>
-
 
             <div className="bg-white rounded-3xl p-8 shadow-lg border border-gray-100">
               <h3 className={`text-2xl font-bold text-gray-800 mb-8 ${libreBaskerville.className}`}>
@@ -519,7 +488,6 @@ const ResultsPage = () => {
               </div>
             ) : recommendations ? (
               <div className="space-y-8">
-                {/* Routine Tips */}
                 {recommendations.routine_tips && recommendations.routine_tips.length > 0 && (
                   <div className="bg-gradient-to-r from-blue-500 to-purple-500 text-white rounded-3xl p-8 shadow-xl">
                     <div className="flex items-center gap-3 mb-6">
@@ -539,7 +507,6 @@ const ResultsPage = () => {
                   </div>
                 )}
 
-                {/* Product Recommendations */}
                 {recommendations.recommendations?.map((category, categoryIndex) => (
                   <div key={categoryIndex} className="bg-white rounded-3xl p-8 shadow-lg border border-gray-100">
                     <div className="flex items-center gap-3 mb-6">
@@ -580,7 +547,6 @@ const ResultsPage = () => {
           </div>
         )}
 
-        {/* Action Buttons */}
         <div className="flex flex-wrap justify-center gap-4 mt-12 pb-8">
           <button
             onClick={() => router.push('/questions')}
@@ -611,6 +577,26 @@ const ResultsPage = () => {
         </div>
       </div>
     </div>
+  );
+};
+
+// Wrapper component with Suspense boundary
+const ResultsPage = () => {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen bg-gradient-to-br from-orange-50 via-white to-yellow-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="relative mb-8">
+            <div className="animate-spin rounded-full h-20 w-20 border-4 border-orange-200 border-t-orange-500 mx-auto"></div>
+            <Sparkles className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-6 h-6 text-orange-500" />
+          </div>
+          <h2 className="text-2xl font-bold text-gray-800 mb-2">Loading Results</h2>
+          <p className="text-gray-600 font-medium">Please wait...</p>
+        </div>
+      </div>
+    }>
+      <ResultsContent />
+    </Suspense>
   );
 };
 
