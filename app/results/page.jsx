@@ -176,10 +176,10 @@ const ResultsContent = () => {
 
           try {
             const cleaned = data.analysisResult
-              .replace(/```
+              .replace(/```json/gi, "")
               .replace(/```/gi, "")
-              .replace(/^json\s*/i, '')
-              .replace(/\n\s*json\s*/gi, '')
+              .replace(/^json\s*/i, '')    // Remove 'json' at the beginning
+              .replace(/\n\s*json\s*/gi, '') // Remove 'json' on new lines
               .trim();
 
             const parsed = JSON.parse(cleaned);
