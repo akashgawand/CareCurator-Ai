@@ -248,8 +248,8 @@ const ResultsContent = () => {
         let parsedRecommendations;
 
         if (typeof data.recommendations === 'string') {
-          const cleanedJson = data.recommendations
-            .replace(/```
+         const cleanedJson = data.recommendations
+            .replace(/```json/gi, "")
             .replace(/```/gi, "")
             .trim();
 
