@@ -1,6 +1,6 @@
 "use client"
-export const dynamic = 'force-dynamic'
-import { useState, useEffect } from "react";
+
+import { useState, useEffect, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { Libre_Baskerville, Poppins } from "next/font/google";
 import {
@@ -72,8 +72,7 @@ const RoutineStep = ({ step, isLast }) => {
   );
 };
 
-
-const RoutinePage = () => {
+const RoutineContent = () => {
   const [routine, setRoutine] = useState(null);
   const [loading, setLoading] = useState(true);
   const searchParams = useSearchParams();
@@ -218,6 +217,21 @@ const RoutinePage = () => {
         </div>
       </div>
     </div>
+  );
+};
+
+const RoutinePage = () => {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen bg-gradient-to-br from-orange-50 via-white to-yellow-50 flex items-center justify-center">
+        <div className="text-center">
+          <Loader2 className="w-16 h-16 text-orange-500 animate-spin mx-auto mb-4" />
+          <p className="text-gray-600 font-medium">Loading your routine...</p>
+        </div>
+      </div>
+    }>
+      <RoutineContent />
+    </Suspense>
   );
 };
 
