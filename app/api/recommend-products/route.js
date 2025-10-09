@@ -13,7 +13,8 @@ export async function POST(request) {
   console.log("\n🔄 Product recommendation request started");
 
   try {
-    const body = await request.json();
+    const body = await request.json();  
+    console.log("Request body received, uploadId:", body.uploadId);
     const { analysis, userGoals, budget, uploadId } = body;
 
     // Check rate limit per uploadId
@@ -85,7 +86,8 @@ Budget: ${budget || "medium"}
 User Goals: ${userGoals || "general improvement"}
 Output must be VALID JSON ONLY. Do not include explanations or markdown.`;
 
-    console.log("📤 Sending request to Gemini...");
+    console.log("Sending request to Gemini...");
+    console.log("API Key (first 10 chars):", process.env.GEMINI_API_KEY?.substring(0, 10));
 
     const geminiResponse = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${process.env.GEMINI_API_KEY}`,
@@ -120,7 +122,7 @@ Output must be VALID JSON ONLY. Do not include explanations or markdown.`;
 
     const geminiData = await geminiResponse.json();
 
-    console.log("📦 Gemini response received");
+    console.log("Gemini response received");
     console.log("Finish reason:", geminiData.candidates?.[0]?.finishReason);
     console.log("Usage:", geminiData.usageMetadata);
 
